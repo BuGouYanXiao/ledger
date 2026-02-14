@@ -1,62 +1,55 @@
-﻿using System;
-using System.Collections.Generic;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using System.IO;
 
-namespace ledger.Models;
-
-public partial class LedgerContext : DbContext
+namespace ledger.Models
 {
-    public LedgerContext()
+    public partial class LedgerContext : DbContext
     {
-    }
-
-    public LedgerContext(DbContextOptions<LedgerContext> options)
-        : base(options)
-    {
-    }
-
-    public virtual DbSet<Cost> Costs { get; set; }
-
-    public virtual DbSet<Income> Incomes { get; set; }
-
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see http://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=C:\\Users\\chives.liu\\source\\repos\\ledger\\ledger\\Database.mdf;Integrated Security=True");
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<Cost>(entity =>
+        public LedgerContext()
         {
-            entity.HasKey(e => e.Id).HasName("PK__costs__3214EC07E5A01913");
+        }
 
-            entity.ToTable("costs");
-
-            entity.Property(e => e.Dateee)
-                .HasColumnType("date")
-                .HasColumnName("dateee");
-            entity.Property(e => e.Much).HasColumnName("much");
-            entity.Property(e => e.Name)
-                .HasMaxLength(50)
-                .HasColumnName("name");
-        });
-
-        modelBuilder.Entity<Income>(entity =>
+        public LedgerContext(DbContextOptions<LedgerContext> options)
+            : base(options)
         {
-            entity.HasKey(e => e.Id).HasName("PK__income__3214EC07963C3B3D");
+        }
 
-            entity.ToTable("income");
+        public virtual DbSet<Cost> Costs { get; set; }
+        public virtual DbSet<Income> Incomes { get; set; }
 
-            entity.Property(e => e.Dateee)
-                .HasColumnType("date")
-                .HasColumnName("dateee");
-            entity.Property(e => e.Much).HasColumnName("much");
-            entity.Property(e => e.Name)
-                .HasMaxLength(50)
-                .HasColumnName("name");
-        });
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            if (!optionsBuilder.IsConfigured)
+            {
+                // 数据库文件在 exe 同目录
+                string dbPath = "ledger.db";
+                optionsBuilder.UseSqlite($"Data Source={dbPath}");
+            }
+        }
 
-        OnModelCreatingPartial(modelBuilder);
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Cost>(entity =>
+            {
+                entity.HasKey(e => e.Id); 
+                entity.ToTable("costs");
+                entity.Property(e => e.Name)
+                      .HasMaxLength(50);
+                entity.Property(e => e.Much);
+                entity.Property(e => e.Dateee)
+                      .HasColumnName("dateee");
+            });
+
+            modelBuilder.Entity<Income>(entity =>
+            {
+                entity.HasKey(e => e.Id);     
+                entity.ToTable("income");
+                entity.Property(e => e.Name)
+                      .HasMaxLength(50);
+                entity.Property(e => e.Much);
+                entity.Property(e => e.Dateee)
+                      .HasColumnName("dateee");
+            });
+        }
     }
-
-    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }
